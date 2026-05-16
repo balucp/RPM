@@ -1,0 +1,7 @@
+user_id,datetime,datetime_server_received,data_blood_sugar,data_body_temp,data_bp_dia,data_bp_sys,data_hr,data_rr,data_spo2,data_weight
+-21,2000-08-12 08:35:10,2024-08-12 08:35:10,,,80,120,,,,
+-21,2000-08-12 08:37:37,2024-08-12 08:37:37,,,100,null,,,,
+-21,2000-08-28 02:28:35,2024-08-28 02:28:36,,,100,100,,,,
+-21,2000-09-16 10:12:19,2024-09-16 10:12:20,165,null,199,130,null,null,null,200
+-21,2000-09-17 07:38:50,2024-09-17 07:38:51,null,null,null,null,null,60,null,null
+-21,2000-09-17 07:43:40,2024-09-17 07:43:40,null,null,null,null,null,55,null,null

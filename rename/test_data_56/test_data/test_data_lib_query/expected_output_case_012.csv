@@ -1,0 +1,8 @@
+dateTime,RR,HR,SpO2,body_temperature,EWS,
+2000-01-01 00:00,9,76,93,35.3,-1,"rr,hr,spo2,temp available"
+2000-01-01 01:00,-1,23,100,40.2,-1,"hr,spo2,temp available"
+2000-01-01 02:00,10,-1,98,33.2,-1,"rr,spo2,temp available"
+2000-01-01 03:00,8,88,-1,38.1,-1,"rr,hr,temp available"
+2000-01-01 04:00,23,142,85,-1,-1,"rr,hr,spo2 available"
+2000-01-01 05:00,-1,-1,-1,-1,-1,no data available
+2000-01-01 06:00,-1,-1,-1,-1,-1,no data available

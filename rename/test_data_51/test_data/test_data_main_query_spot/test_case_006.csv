@@ -1,0 +1,4 @@
+filename,expected_spot_skin_contact_status,expected_spot_signal_quality_status,expected_spot_rr,index
+test_data_1.json,Bad,-1,-1,2
+test_data_2.json,Bad,-1,-1,1
+test_data_3.json,Chest,Moderate,18,0

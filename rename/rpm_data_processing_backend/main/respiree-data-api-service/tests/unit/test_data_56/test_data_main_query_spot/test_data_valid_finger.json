@@ -1,0 +1,100 @@
+{
+	"userId": "-1",
+	"dateTimeServerReceived": "2023-05-23 09:02:22",
+	"accepted_frame": 10,
+	"accepted_frame_ratio": 0.26,
+	"accepted_frame_spo2": 7,
+	"accepted_frame_spo2_ratio": 0.16,
+	"accepted_frame_tdomain": 0,
+	"accepted_frame_tdomain_ratio": 0,
+	"aws_request_id_data_sent": "43255a9f-bfab-4d98-8ff0-833f33afbcc1",
+	"aws_request_id_metric": "d92f1d3b-ea57-4c39-8d99-f29981995ab1",
+	"aws_request_id_upload": "f502af17-4e76-43bc-adef-699b65c7f90c",
+	"battery": 91,
+	"bucket": "respiree-sensor-data-mj7rfl8r0p",
+	"dashboardMode": "HR",
+	"dataColName": "{ADDDDDDDDRRRRSSSSXXXYYYZZZTTTMBB,RRRRSSSSXXXYYYZZZ}",
+	"data_is_sent_to_client": false,
+	"dateTime": "2023-05-23 09:02:22",
+	"dateTimeGatewaySent": "2023-05-23 09:02:22",
+	"dateTimeSensor": "2023-05-23 09:02:22",
+	"debug_data_length_too_short": {
+	 "is_shorter_than_threshold": 0,
+	 "threshold": {
+	  "finger_on_skin_algo": 754,
+	  "HR": 654,
+	  "RR": 1000,
+	  "SpO2": 505
+	 }
+	},
+	"display_label": 1,
+	"filename": "1272_HR_2024-04-03_07-25-29.txt",
+	"filepath": "raw_data/1272/1272_HR_2024-04-03_07-25-29.txt",
+	"hardwareMode": "pulse-oximetry",
+	"HR": 74,
+	"HR_fdomain": 72,
+	"HR_fdomain_w_good_sqa": 74,
+	"HR_fdomain_w_good_sqa_sd": 2.48,
+	"HR_sd": 2.48,
+	"HR_tdomain": 79,
+	"isGenModeFromDashboard": "true",
+	"list_onskin_status_stdev_ratio": 1,
+	"list_output_kurtosis": [
+	 "14.270985464076688",
+	 "24.397132880457153"
+	],
+	"list_output_peakratio": [
+	 "3.258176468584394",
+	 "1.2413648827703139",
+	 "46.105729899271665"
+	],
+	"list_output_skewness": [
+	 "2.4186024733171103",
+	 "0.42060119002661445"
+	],
+	"list_output_stdev": [
+	 "1.0907481632143852",
+	 "1.3625525066335364"
+	],
+	"list_phase_diff": [
+	 "1.156332420049835",
+	 "0.8895406609030866",
+	 "0.10885200374278674"
+	],
+	"list_sd_signal_w_sqa": [
+	 "1.0256389883384769",
+	 "1.0285324691034183",
+	 "1.037315723586591",
+	 "1.0428588399203291",
+	 "1.0422564567322112",
+	 "0.7112643390470262",
+	 "0.6591375504399661",
+	 "0.5544238032408055",
+	 "0.525382700895265",
+	 "0.5715072786938078"
+	],
+	"list_sensor_onskin_status_ratio": 0.33,
+	"median_list_output_kurtosis": 19.33,
+	"median_list_output_peakratio": 3.26,
+	"median_list_output_skewness": 1.42,
+	"median_list_output_stdev": 1.23,
+	"num_record_error": "0",
+	"packetNumber": "0",
+	"recordCollectedBySensor": 1579,
+	"recordReceivedByGateway": 1579,
+	"recordServerReceived": 1579,
+	"sensorID": "80e1261d4e1c",
+	"sensor_id": "80e1261d4e1c",
+	"sensor_onskin_status": 1,
+	"sensor_onskin_status_stdev": 1,
+	"SpO2": 98,
+	"SpO2_sd": 0,
+	"SQA": 2,
+	"SQA_index": 0.73,
+	"totalPacket": 1,
+	"total_frame": 38,
+	"total_frame_spo2": 43,
+	"total_frame_tdomain": 22,
+	"val_sd_signal_wo_sqa": 0.7442,
+	"val_sd_signal_w_sqa": 0.8685
+   }

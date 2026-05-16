@@ -1,0 +1,13 @@
+dateTime,HR,RR,sensor_contact_status,signal_quality_status,sensor_onskin_status
+2023-08-07 20:36:03,57,16,Good,Good,1
+2023-08-07 20:37:18,nan,19,Good,Good,1
+2023-08-07 20:38:28,nan,14,Good,Good,1
+2023-08-07 20:39:37,nan,8,Good,Moderate,1
+2023-08-07 20:41:58,nan,8,Good,Poor,1
+2023-08-07 20:45:28,nan,15,Good,Good,1
+2023-08-07 20:46:37,nan,15,Good,Good,1
+2023-08-07 20:47:48,nan,16,Good,Good,1
+2023-08-07 20:48:58,nan,14,Good,Good,1
+2023-08-07 20:50:08,nan,17,Good,Good,1
+2023-08-07 20:51:17,nan,18,Good,Good,1
+2023-08-07 20:55:58,65,15,Good,Good,1

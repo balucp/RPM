@@ -1,0 +1,809 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  respiree-data-api-service
+
+  Sample SAM Template for respiree-data-api-service
+
+# More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
+Globals:
+  Function:
+    Timeout: 180
+    MemorySize: 10000
+
+  Api:
+    Cors:
+      AllowMethods: "'OPTIONS,PUT,GET,POST'"
+      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+      AllowOrigin: "'*'"
+
+Parameters:
+  ########################################
+  ##  Application ID 
+  ########################################
+  NameAppId:
+    Type: String
+    Default: mj7rfl8r0p
+    Description: "unique app ID"
+
+  ########################################
+  ## IAM Role
+  ########################################
+  NameRole:
+    Type: String
+    Default: arn:aws:iam::838226556309:role/respiree-dashboard-app
+    Description: "AWS role for Lambda"
+  
+  ########################################
+  ## Runtime
+  ########################################
+  PythonVersion:
+    Type: String
+    Default: python3.11
+    Description: "Python runtime"
+
+  ########################################
+  ## Lambda Layer
+  ########################################
+  NameLayerRequest:
+    Type: String
+    Default: arn:aws:lambda:ap-southeast-1:838226556309:layer:py311_requests:1
+    Description: "Lambda Layer (request)"
+
+  NameLayerPandas:
+    Type: String
+    Default: arn:aws:lambda:ap-southeast-1:838226556309:layer:py311_pandas:4
+    Description: "Lambda Layer (pandas)"
+
+  ########################################
+  ## Lambda Configuration Parameters
+  ## - VPC
+  ## - EFS
+  ########################################
+  NameEnvVarPythonPath:
+    Type: String
+    Default: /mnt/access/py311lib_rpm_dp_006
+    Description: Lambda env parameter to Python dependencies path in EFS
+  
+  NameFileSystemConfigsArn:
+    Type: String
+    Default: arn:aws:elasticfilesystem:ap-southeast-1:838226556309:access-point/fsap-04a8b728a9bac3eb2
+    Description: File system Arn in Lambda configuration 
+
+  NameFileSystemConfigsLocalMountPath:
+    Type: String
+    Default: /mnt/access
+    Description: File system local mouth path in Lambda configuration 
+    
+  NameVpcConfigSecurityGroupIds:
+    Type: String
+    Default: sg-08f4478b889e1a909
+    Description: NameVpcConfigSecurityGroupIds
+
+  NameVpcConfigSubnetIds1:
+    Type: String
+    Default: subnet-08890b41
+    Description: NameVpcConfigSubnetIds1
+
+  NameVpcConfigSubnetIds2:
+    Type: String
+    Default: subnet-0b282796c7c57cb61
+    Description: NameVpcConfigSubnetIds2
+
+  NameVpcConfigSubnetIds3:
+    Type: String
+    Default: subnet-acbbe7ea
+    Description: NameVpcConfigSubnetIds3
+
+  NameVpcConfigSubnetIds4:
+    Type: String
+    Default: subnet-f59c0192
+    Description: NameVpcConfigSubnetIds4
+
+  NameVpcConfigSubnetIds5:
+    Type: String
+    Default: subnet-04ff1466e59648d20
+    Description: NameVpcConfigSubnetIds5
+
+  ########################################
+  ## Gateway Ping Variables
+  ########################################
+  HostName:
+    Type: String
+    Default: devenv1.respiree.com
+    Description: "Hostname for the backend API"
+  
+  AuthTokenSecretARN:
+    Type: String
+    Default: arn:aws:secretsmanager:ap-southeast-1:838226556309:secret:dev/server-to-server-secret-S8A1Te
+    Description: "Secret ARN for auth key"
+
+Resources:
+  ########################################
+  ##  AWS Lambda Function
+  ########################################
+  mainUploadSensorDataFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_uploadSensorData-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_upload.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Process raw data from sensor and gateway, then store it in S3'
+      Role: !Ref NameRole
+      Timeout: 180
+      MemorySize: 500
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+      Events:
+        uploadSensorData:
+          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Properties:
+            Path: /upload
+            Method: post
+
+
+  mainMetricsCalculationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_metricsCalculation-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_metrics_calculation.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Triggered by S3. Process metric from raw data'
+      Role: !Ref NameRole
+      Timeout: 120
+      MemorySize: 1000
+      Environment:
+        Variables:
+          PYTHONPATH: !Ref NameEnvVarPythonPath
+      FileSystemConfigs:
+        - Arn: !Ref NameFileSystemConfigsArn
+          LocalMountPath: !Ref NameFileSystemConfigsLocalMountPath
+      # ReservedConcurrentExecutions: 100
+      VpcConfig:
+        SecurityGroupIds:
+          - !Ref NameVpcConfigSecurityGroupIds
+        SubnetIds:
+          - !Ref NameVpcConfigSubnetIds1
+          - !Ref NameVpcConfigSubnetIds2
+          - !Ref NameVpcConfigSubnetIds3
+          - !Ref NameVpcConfigSubnetIds4
+          - !Ref NameVpcConfigSubnetIds5
+        Ipv6AllowedForDualStack: false
+      Events:
+        sensorDataUploaded:
+          Type: S3
+          Properties:
+            Bucket:
+              Ref: s3BucketSensorData
+            Events: 
+              - 's3:ObjectCreated:*'
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: raw_data/
+
+  # S3 trigger is not shown on AWS Lambda console, but it still works
+  # https://github.com/aws/aws-sam-cli/issues/2228
+  # https://github.com/aws/serverless-application-model/issues/300#issuecomment-510847259
+  LambdaInvokePermission:
+    Type: 'AWS::Lambda::Permission'
+    Properties:
+      FunctionName: !GetAtt mainMetricsCalculationFunction.Arn
+      Action: 'lambda:InvokeFunction'
+      Principal: 's3.amazonaws.com'
+      SourceAccount: !Sub ${AWS::AccountId}
+      SourceArn: !GetAtt s3BucketSensorData.Arn
+
+  s3BucketSensorData: # S3 bucket for sensor data
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub
+        - "respiree-sensor-data-${appId}"
+        - appId: !Ref NameAppId
+      PublicAccessBlockConfiguration: # block public access
+        BlockPublicAcls: True
+        BlockPublicPolicy: True
+        IgnorePublicAcls: True
+        RestrictPublicBuckets: True
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: 'AES256'
+
+  mainQueryFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_query-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_query.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'query function'
+      Role: !Ref NameRole
+      Timeout: 30
+      MemorySize: 1000
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+      Events:
+        querySpotData:
+          Type: Api
+          Properties:
+            Path: /query/spot
+            Method: get
+        queryTrendData:
+          Type: Api
+          Properties:
+            Path: /query/trends
+            Method: get
+        queryMetricsData:
+          Type: Api
+          Properties:
+            Path: /query/metrics
+            Method: get
+        queryListData:
+          Type: Api
+          Properties:
+            Path: /query/list
+            Method: get
+        queryBPDeviceData:
+          Type: Api
+          Properties:
+            Path: /query/spot/bp-device
+            Method: get
+        queryEMRData:
+          Type: Api
+          Properties:
+            Path: /query/spot/emr
+            Method: get
+        queryPatientList:
+          Type: Api
+          Properties:
+            Path: /api/dashboard/list
+            Method: get
+
+  mainUpdateCacheFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_update_cache-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_update_cache.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Updates the cache table'
+      Role: !Ref NameRole
+      Timeout: 60
+      MemorySize: 500
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:DescribeStream
+                - dynamodb:GetRecords
+                - dynamodb:GetShardIterator
+                - dynamodb:ListStreams
+              Resource: !Sub
+                - "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/{table_metric_minutes_cache}/stream/*"
+                - table_metric_minutes_cache: !GetAtt metricMinutesCacheTable.Arn
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+      Events:
+        minuteSocketStream:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt metricMinutesCacheTable.StreamArn
+            StartingPosition: TRIM_HORIZON
+
+  mainDataSyncingFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_data_syncing-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_query_data_syncing.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Data syncing function'
+      Role: !Ref NameRole
+      Timeout: 30
+      MemorySize: 500
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+      Events:
+        queryDataSyncing:
+          Type: Api
+          Properties:
+            Path: /query/data_syncing/trends
+            Method: get
+
+  mainSendDataFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_sendData-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_send_data_to_client.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Send data to clients'
+      Role: !Ref NameRole
+      Timeout: 90
+      MemorySize: 250
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+
+  mainExportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_export-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_export.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Export to xlsx a list of attributes'
+      Role: !Ref NameRole
+      Timeout: 30
+      MemorySize: 500
+      Layers:
+        - !Ref NameLayerRequest
+        - !Ref NameLayerPandas
+      Events:
+        queryExportData:
+          Type: Api
+          Properties:
+            Path: /export/processed
+            Method: get
+
+  mainSocketTriggerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_socketTrigger-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_real_time_trigger.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Updates the socket server on App backend which distributes the event to all socket clients connected'
+      Role: !Ref NameRole
+      Timeout: 30
+      MemorySize: 500
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+
+  mainSubmitHealthInputFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_submit_health_input-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_submit_health_input.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Submit health input data'
+      Role: !Ref NameRole
+      Timeout: 30
+      MemorySize: 500
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+      Events:
+        querySpotData:
+          Type: Api
+          Properties:
+            Path: /submit-health-input
+            Method: post
+
+  mainGatewayPingFunction:
+    Type: AWS::Serverless::Function 
+    Properties:
+      FunctionName: !Sub
+        - 'respiree_gateway_ping-${appId}'
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_gateway_ping.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Gateway Ping'
+      Role: !Ref NameRole
+      Timeout: 30
+      MemorySize: 500
+      Layers:
+        - !Ref NameLayerRequest 
+        - !Ref NameLayerPandas
+      Environment:
+        Variables:
+          AUTH_TOKEN_SECRET_ARN: !Ref AuthTokenSecretARN
+          HOST_NAME: !Ref HostName
+          TABLE_NAME: !Ref gatewayPingTable
+      Events:
+        gatewayPing:
+          Type: Api 
+          Properties:
+            Path: /api/gateway/last-connection
+            Method: post
+
+  mainUploadStagingDataFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_upload_staging_data-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_upload_staging.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Lambda function to upload staging data to DynamoDB every hour.'
+      Role: !Ref NameRole
+      Timeout: 120
+      MemorySize: 500
+      Layers:
+        - !Ref NameLayerRequest
+        - !Ref NameLayerPandas
+      Architectures:
+        - x86_64
+      Events:
+        ScheduleHourly:
+          Type: Schedule
+          Properties:
+            Schedule: "cron(0 * * * ? *)"
+
+  mainProcessingInProgressFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_processing_in_progress_data-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_fetch_processing_status.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Lambda function to get processing in progress  data from processingInProgressTable.'
+      Role: !Ref NameRole
+      Timeout: 120
+      MemorySize: 400
+      Layers:
+        - !Ref NameLayerRequest
+        - !Ref NameLayerPandas
+      Events:
+        queryProcessingData:
+          Type: Api
+          Properties:
+            Path: /api/processing
+            Method: get
+
+  mainSubmitOtherDeviceReadingsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_submit_other_device_readings-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_submit_other_device_readings.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'POST API for submitting readings from other devices or emr'
+      Role: !Ref NameRole
+      Timeout: 60
+      MemorySize: 500
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+      Events:
+        uploadOtherDeviceData:
+          Type: Api
+          Properties:
+            Path: /api/data/other/bp-device
+            Method: post
+        uploadObservationReadings:
+          Type: Api
+          Properties:
+            Path: /api/data/emr
+            Method: post
+
+  mainPredictionTriggerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_predictionTrigger-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_prediction_trigger.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Send data to ai service to calculate prediction score'
+      Role: !Ref NameRole
+      Timeout: 30
+      MemorySize: 400
+      Layers:
+        - !Ref NameLayerPandas
+        - !Ref NameLayerRequest
+
+  mainFetchVitalReadingsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_fetch_vital_readings-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_fetch_vital_readings.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Lambda function to get vitals values for 3rd party integration.'
+      Role: !Ref NameRole
+      Timeout: 120
+      MemorySize: 400
+      Layers:
+        - !Ref NameLayerRequest
+        - !Ref NameLayerPandas
+      Events:
+        queryProcessingData:
+          Type: Api
+          Properties:
+            Path: /api/vitals/readings
+            Method: get
+
+  mainUploadStagingProcessingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub
+        - "respiree_api_upload_staging_processing-${appId}"
+        - appId: !Ref NameAppId
+      CodeUri: all_functions/
+      Handler: main_upload_staging_processing.lambda_handler
+      Runtime: !Ref PythonVersion
+      Description: 'Lambda function to manually trigger processing of staging data.'
+      Role: !Ref NameRole
+      Timeout: 29
+      MemorySize: 400
+      Layers:
+        - !Ref NameLayerRequest
+        - !Ref NameLayerPandas
+      Events:
+        queryProcessingData:
+          Type: Api
+          Properties:
+            Path: /api/staging/process
+            Method: post
+
+  ########################################
+  ##  DynamoDB
+  ########################################
+  dataProcessingTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-data-processing-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+
+        - AttributeName: dateTime
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+
+        - AttributeName: dateTime
+          KeyType: RANGE
+
+  metricDailyCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-metric-daily-cache-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: dateTimeUpdated
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: dateTimeUpdated
+          KeyType: RANGE
+
+  metricHourlyCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-metric-hourly-cache-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: dateTimeUpdated
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: dateTimeUpdated
+          KeyType: RANGE
+
+  metricMinutesCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-metric-minutes-cache-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+
+  spotCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-spot-cache-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: dateTimeServerReceived
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: dateTimeServerReceived
+          KeyType: RANGE
+  
+  dataSentOutTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree_api_dataSentOutTable-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: dateTimeServerReceived
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: dateTimeServerReceived
+          KeyType: RANGE
+  
+  healthInputTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-health-input-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+        - AttributeName: datetime
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+        - AttributeName: datetime
+          KeyType: RANGE
+
+  gatewayPingTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 
+        - 'respiree-gateway-pings-${appId}'
+        - appId: !Ref NameAppId
+      AttributeDefinitions:
+        - AttributeName: gateway_mac
+          AttributeType: S  
+        - AttributeName: ping_timestamp
+          AttributeType: S 
+        - AttributeName: userId
+          AttributeType: N
+      KeySchema:
+        - AttributeName: gateway_mac
+          KeyType: HASH  
+        - AttributeName: ping_timestamp
+          KeyType: RANGE 
+      BillingMode: PAY_PER_REQUEST
+      GlobalSecondaryIndexes:
+        - IndexName: userId-ping_timestamp-index
+          KeySchema:
+            - AttributeName: userId
+              KeyType: HASH  
+            - AttributeName: ping_timestamp
+              KeyType: RANGE 
+          Projection:
+            ProjectionType: ALL  
+
+  metricHourlyCacheStagingTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-staging-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: dateTimeUpdated
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: dateTimeUpdated
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  processingInProgressTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-processing-in-progress-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userid_datasource 
+          AttributeType: S
+        - AttributeName: datetime 
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userid_datasource 
+          KeyType: HASH
+        - AttributeName: datetime 
+          KeyType: RANGE
+
+  otherDeviceReadingTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-data-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk  # format is user_id#source
+          AttributeType: S
+        - AttributeName: datetime
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: datetime
+          KeyType: RANGE
+  
+  patientListCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub
+        - "respiree-patient-list-cache-${appId}"
+        - appId: !Ref NameAppId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: organization_id  # partition by organization id
+          AttributeType: S
+        - AttributeName: sk # sorting key, format: <resolution>#<patient_id>
+          AttributeType: S
+      KeySchema:
+        - AttributeName: organization_id
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE

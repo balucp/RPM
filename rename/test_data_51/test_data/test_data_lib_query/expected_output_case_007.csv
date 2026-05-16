@@ -1,0 +1,13 @@
+dateTime,HR,RR,sensor_contact_status,signal_quality_status,sensor_onskin_status,dashboardMode
+2023-08-07 20:36:03,-1,16,Good,Good,1,RR
+2023-08-07 20:37:18,-1,19,Good,Good,1,RR
+2023-08-07 20:38:28,-1,14,Good,Good,1,RR
+2023-08-07 20:39:37,-1,8,Good,Moderate,1,RR
+2023-08-07 20:41:58,-1,8,Good,Poor,1,RR
+2023-08-07 20:45:28,-1,15,Good,Good,1,RR
+2023-08-07 20:46:37,-1,15,Good,Good,1,RR
+2023-08-07 20:47:48,-1,16,Good,Good,1,RR
+2023-08-07 20:48:58,-1,14,Good,Good,1,RR
+2023-08-07 20:50:08,-1,17,Good,Good,1,RR
+2023-08-07 20:51:17,-1,18,Good,Good,1,RR
+2023-08-07 20:55:58,-1,15,Good,Good,1,RR

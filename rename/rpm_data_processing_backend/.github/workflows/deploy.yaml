@@ -1,0 +1,40 @@
+name: Django CICD
+on:
+  workflow_dispatch: 
+    branches:
+      - dashboard-sg-dev
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+ 
+       working-directory: ./dataprocessing
+    steps:
+      - uses: actions/checkout@v4
+      - name: rsync deployments
+        uses: burnett01/rsync-deployments@6.0.0
+        with:
+          switches: -avzr --delete --exclude dataprocessing/.env
+          path: ./dataprocessing/
+          remote_path: /home/ec2-user/actions-runner/_work/rpm_data_processing_backend/rpm_data_processing_backend/dataprocessing
+          remote_host: 52.74.2.101
+          remote_user: ec2-user
+          remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: executing remote ssh commands using password
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: 52.74.2.101
+          username: ec2-user
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            pm2 stop Django  
+            cd /home/ec2-user/actions-runner/_work/rpm_data_processing_backend/rpm_data_processing_backend/dataprocessing
+            python3 -m venv venv
+            source venv/bin/activate
+            pip install wheel gunicorn
+            pip install -r ./requirements.txt
+            python manage.py migrate
+            pm2 start Django

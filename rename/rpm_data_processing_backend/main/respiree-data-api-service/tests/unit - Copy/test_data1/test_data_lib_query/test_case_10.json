@@ -1,0 +1,14 @@
+{
+	"userId": "-1",
+	"dateTime": "2023-07-25 06:27:25",
+	"dateTimeServerReceived": "2023-07-25 06:27:35",
+	"body_temperature": 26,
+	"dashboardMode": "RR",
+	"HR": "nan",
+	"RR": "nan",
+	"RR_DC": "nan",
+	"RR_TD": "nan",
+	"sensor_contact_status": "Poor",
+	"signal_quality_status": "nan",
+	"skin_temperature": 24
+}

@@ -1,0 +1,35 @@
+pipeline {
+    agent any
+    environment {
+        STACK_NAME = 'staging-stack'
+        STACK_REGION = 'ap-northeast-2'
+    }
+    stages {
+        stage('test') {
+            agent { docker { image 'test_env' } }
+            
+            steps {
+                withAWS(credentials: 'aws-svc-credentials', region: "${env.STACK_REGION}") {
+                    echo 'Building...'
+                    sh 'pytest main/respiree-data-api-service/tests/run_aws_test.py'
+                    echo 'Finish running tests...'
+                }
+            }
+            post {
+                success {
+                    script {
+                        env.BUILD_SUCCESS = 'true'
+                    }
+                    slackSend color: 'good', message: "Test Succeeded: ${env.JOB_NAME} (<${env.BUILD_URL}|Open>)"
+                }
+                failure {
+                    script {
+                        env.BUILD_SUCCESS = 'false'
+                    }
+                    slackSend color: 'danger', message: "Test Failed: ${env.JOB_NAME} (<${env.BUILD_URL}|Open>)"
+                }
+            }
+        }
+    }
+}
+

@@ -1,0 +1,7 @@
+test_data_005.csv --> user wears sensor on chest, but RR varied a lot and looks abnormal.
+test_data_006.csv --> user wears sensor on chest, but RR looks abnormal. ACCL looks strange.
+test_data_007.csv --> user wears and removes sensor from chest (on and off), but RR looks abnormal.
+test_data_008.csv --> sensor was not on skin. But some records are shown as on skin.
+test_data_009 --> dummy chest raw data
+test_data_010 --> chest data with data length <= 1,000
+test_data_011 --> https://github.com/Respiree/Respiree_data-processing-AWS-backend/issues/117

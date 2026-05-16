@@ -1,0 +1,76 @@
+{
+  "Records": [
+    {
+      "eventID": "0dab3913a2167867a4deaf61c3e05741",
+      "eventName": "MODIFY",
+      "eventVersion": "1.1",
+      "eventSource": "aws:dynamodb",
+      "awsRegion": "ap-southeast-1",
+      "dynamodb": {
+        "ApproximateCreationDateTime": 1680512099,
+        "Keys": {
+          "userId": {
+            "S": "-1"
+          }
+        },
+        "NewImage": {
+          "RR": {
+            "N": "22"
+          },
+          "dateTime": {
+            "S": "2023-03-08 07:45:16"
+          },
+          "last_sync": {
+            "S": "2023-03-08 09:06:14"
+          },
+          "skin_contact_chest": {
+            "N": "0"
+          },
+          "dashboardMode": {
+            "S": "RR"
+          },
+          "bodyTemp": {
+            "N": "34.5"
+          },
+          "battery": {
+            "N": "50"
+          },
+          "hardwareMode": {
+            "S": "respiratory-rate"
+          },
+          "userId": {
+            "S": "-1"
+          },
+          "sensorID": {
+            "S": "80e1261d4f3b"
+          },
+          "skin_contact": {
+            "N": "0"
+          },
+          "dateTimeServerReceived": {
+            "S": "2023-03-08 09:06:20"
+          },
+          "last_sync_chest": {
+            "S": "2023-03-08 09:06:14"
+          },
+          "dateTime_latest_valid_chest": {
+            "S": "2023-03-08 07:15:50"
+          },
+          "skinTemp": {
+            "N": "32.5"
+          },
+          "battery_chest": {
+            "N": "93"
+          },
+          "dateTime_chest": {
+            "S": "2023-03-08 07:45:16"
+          }
+        },
+        "SequenceNumber": "165483800000000010308239307",
+        "SizeBytes": 374,
+        "StreamViewType": "NEW_IMAGE"
+      },
+      "eventSourceARN": "arn:aws:dynamodb:ap-southeast-1:838226556309:table/respiree-metric-minutes-cache-neo0mqh45q/stream/2023-04-03T07:44:24.983"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+HR,RR,SpO2,body_temperature,BP_Sys,BP_Dia,last_connection_chest,last_connection_finger,timestamp_rr,timestamp_hr,timestamp_spo2,timestamp_body_temperature,timestamp_bp_sys,timestamp_bp_dia,is_manual_submission_rr,is_manual_submission_hr,is_manual_submission_spo2,is_manual_submission_body_temp
+-1,55,-1,-1,130,199,-1,-1,2000-09-17 07:43:40,-1,-1,-1,2000-09-16 10:12:19,2000-09-16 10:12:19,1,0,0,0

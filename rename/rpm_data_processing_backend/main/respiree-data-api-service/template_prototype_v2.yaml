@@ -1,0 +1,295 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  respiree-data-api-service
+
+  Sample SAM Template for respiree-data-api-service
+
+# More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
+Globals:
+  Function:
+    Timeout: 600
+    MemorySize: 10000
+
+  Api:
+    Cors:
+      AllowMethods: "'OPTIONS,PUT,GET,POST'"
+      AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+      AllowOrigin: "'*'"
+
+
+
+Parameters:
+  
+  NameMainUploadSensorDataFunction:
+    Type: String
+    Default: respiree_api_uploadSensorData-test123
+    Description: "unique aws lambda function "
+  NameMainMetricsCalculationFunction:
+    Type: String
+    Default: respiree_api_metricsCalculation-test123
+    Description: "unique aws lambda function"
+  NameS3BucketSensorData:
+    Type: String
+    Default: respiree-sensor-data-test123
+    Description: "unique S3 bucket for sensor data "
+  NameMainExportFunction:
+    Type: String
+    Default: respiree_api_export-test123
+    Description: "unique aws lambda function"
+
+
+
+Resources:
+
+  # ApiGwAccountConfig:
+  #   Type: "AWS::ApiGateway::Account"
+  #   Properties:
+  #     CloudWatchRoleArn: !GetAtt "ApiGatewayLoggingRole.Arn"
+
+  ApiGatewayLoggingRole:
+    Type: "AWS::IAM::Role"
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - "apigateway.amazonaws.com"
+            Action: "sts:AssumeRole"
+      Path: "/"
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+
+  s3BucketSensorData: # S3 bucket for sensor data
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref NameS3BucketSensorData
+      PublicAccessBlockConfiguration: # block public access
+        BlockPublicAcls: True
+        BlockPublicPolicy: True
+        IgnorePublicAcls: True
+        RestrictPublicBuckets: True
+      BucketEncryption:
+         ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: 'AES256'
+  
+  # S3 trigger is not shown on AWS Lambda console, but it still works
+  # https://github.com/aws/aws-sam-cli/issues/2228
+  # https://github.com/aws/serverless-application-model/issues/300#issuecomment-510847259
+  LambdaInvokePermission:
+    Type: 'AWS::Lambda::Permission'
+    Properties:
+      FunctionName: !GetAtt mainMetricsCalculationFunction.Arn
+      Action: 'lambda:InvokeFunction'
+      Principal: 's3.amazonaws.com'
+      SourceAccount: !Sub ${AWS::AccountId}
+      SourceArn: !GetAtt s3BucketSensorData.Arn
+
+  mainUploadSensorDataFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      FunctionName: !Ref NameMainUploadSensorDataFunction
+      CodeUri: all_functions/
+      Handler: main_upload.lambda_handler
+      Runtime: python3.8
+      Description: 'process raw data from sensor and gateway. store it in S3'
+      Role: arn:aws:iam::838226556309:role/respiree-dashboard-app
+      # Events:
+      #   uploadSensorData:
+      #     Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+      #     Properties:
+      #       Path: /upload
+      #       Method: post
+  
+  mainMetricsCalculationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Ref NameMainMetricsCalculationFunction
+      CodeUri: all_functions/
+      Handler: main_metrics_calculation.lambda_handler
+      Runtime: python3.8
+      Description: 'triggered by S3. process metric from raw data'
+      Role: arn:aws:iam::838226556309:role/respiree-dashboard-app
+      Events:
+        sensorDataUploaded:
+          Type: S3
+          Properties:
+            Bucket:
+              Ref: s3BucketSensorData
+            Events: 
+              - 's3:ObjectCreated:*'
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: raw_data/
+    
+  mainExportFunction:
+    Type: AWS::Serverless::Function 
+    Properties:
+      FunctionName: !Ref NameMainExportFunction
+      CodeUri: all_functions/
+      Handler: main_export.lambda_handler
+      Runtime: python3.8
+      Description: 'Export to xlsx a list of attributes'
+      Role: arn:aws:iam::838226556309:role/respiree-dashboard-app
+      # Events:
+      #   queryExportData:
+      #     Type: Api 
+      #     Properties:
+      #       Path: /export/processed
+      #       Method: get
+
+  # Derived from: https://github.com/aws/serverless-application-model/issues/970#issuecomment-579879544
+  ApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      # Variables:
+      #   db_host: !Ref host
+      #   db_user: !Ref user
+      #   db_password: !Ref password
+      #   db_database: !Ref database
+      #   url: !Ref defUrl
+      # Auth:
+      #   # DefaultAuthorizer: CognitoAuthorizer
+      #   Authorizers:
+      #     CognitoAuthorizer:
+      #       UserPoolArn: 
+      #         Fn::GetAtt:
+      #         - GlobalApp
+      #         - Outputs.CognitoUserPoolArn
+      MethodSettings:
+        - HttpMethod: "*"
+          ResourcePath: "/*"
+          LoggingLevel: INFO      # INFO or ERROR
+          DataTraceEnabled: true  # Put logs into cloudwatch
+          MetricsEnabled: true    # Enable detailed metrics (error 404, latence, ...)
+      DefinitionBody:
+        swagger: 2.0
+        info:
+          title: ApiGateway
+        paths:
+          /export:
+            get:
+              consumes:
+              - "application/json"
+              produces:
+              - "application/json"
+              responses:
+                '200':
+                  description: "200 response"
+                  schema:
+                    $ref: "#/definitions/Empty"
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                uri:
+                    Fn::Sub: "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${mainExportFunction.Arn}/invocations"
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                passthroughBehavior: "when_no_match"
+                httpMethod: "POST"
+                type: "aws_proxy"
+            
+
+          /upload:
+            post:
+              consumes:
+              - "application/json"
+              produces:
+              - "application/json"
+              # security:
+              #   - CognitoAuthorizer: []
+
+              # parameters:
+              # - name: "Authentication"
+              #   in: "header"
+              #   required: false
+              #   type: "string"
+
+              responses:
+                '200':
+                  description: "200 response"
+                  schema:
+                    $ref: "#/definitions/Empty"
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                uri:
+                    Fn::Sub: "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${mainUploadSensorDataFunction.Arn}/invocations"
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                requestTemplates:
+                  application/json: "##  See http://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-mapping-template-reference.html\n\
+                    ##  This template will pass through all parameters including path, querystring,\
+                    \ header, stage variables, and context through to the integration endpoint\
+                    \ via the body/payload\n#set($allParams = $input.params())\n{\n\"body\"\
+                    \ : $input.json('$'),\n\"params\" : {\n#foreach($type in $allParams.keySet())\n\
+                    \    #set($params = $allParams.get($type))\n\"$type\" : {\n    #foreach($paramName\
+                    \ in $params.keySet())\n    \"$paramName\" : \"$util.escapeJavaScript($params.get($paramName))\"\
+                    \n        #if($foreach.hasNext),#end\n    #end\n}\n    #if($foreach.hasNext),#end\n\
+                    #end\n},\n\"stage-variables\" : {\n#foreach($key in $stageVariables.keySet())\n\
+                    \"$key\" : \"$util.escapeJavaScript($stageVariables.get($key))\"\n   \
+                    \ #if($foreach.hasNext),#end\n#end\n},\n\"context\" : {\n    \"account-id\"\
+                    \ : \"$context.identity.accountId\",\n    \"api-id\" : \"$context.apiId\"\
+                    ,\n    \"api-key\" : \"$context.identity.apiKey\",\n    \"authorizer-principal-id\"\
+                    \ : \"$context.authorizer.principalId\",\n    \"caller\" : \"$context.identity.caller\"\
+                    ,\n    \"cognito-authentication-provider\" : \"$context.identity.cognitoAuthenticationProvider\"\
+                    ,\n    \"cognito-authentication-type\" : \"$context.identity.cognitoAuthenticationType\"\
+                    ,\n    \"cognito-identity-id\" : \"$context.identity.cognitoIdentityId\"\
+                    ,\n    \"cognito-identity-pool-id\" : \"$context.identity.cognitoIdentityPoolId\"\
+                    ,\n    \"http-method\" : \"$context.httpMethod\",\n    \"stage\" : \"\
+                    $context.stage\",\n    \"source-ip\" : \"$context.identity.sourceIp\"\
+                    ,\n    \"user\" : \"$context.identity.user\",\n    \"user-agent\" : \"\
+                    $context.identity.userAgent\",\n    \"user-arn\" : \"$context.identity.userArn\"\
+                    ,\n    \"request-id\" : \"$context.requestId\",\n    \"resource-id\" :\
+                    \ \"$context.resourceId\",\n    \"resource-path\" : \"$context.resourcePath\"\
+                    ,\n    \"sub\": \"$context.authorizer.claims.sub\"\n   \n\n\n    }\n}"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws"
+            options:
+              consumes:
+              - "application/json"
+              produces:
+              - "application/json"
+              responses:
+                '200':
+                  description: "200 response"
+                  schema:
+                    $ref: "#/definitions/Empty"
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                passthroughBehavior: "when_no_match"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                type: "mock"     
+  
+
+  

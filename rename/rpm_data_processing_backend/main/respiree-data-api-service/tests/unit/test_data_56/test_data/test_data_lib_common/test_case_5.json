@@ -1,0 +1,338 @@
+{
+	"ALL_INV": [
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:50:35",
+			"dateTimeSensor": "2023-11-28 01:50:35",
+			"sensor_onskin_status": -1,
+			"dashboardMode": "RR",
+			"battery": "37",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:51:23",
+			"dateTimeSensor": "2023-11-28 01:51:23",
+			"sensor_onskin_status": -1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:54:01",
+			"dateTimeSensor": "2023-11-28 01:54:01",
+			"sensor_onskin_status": -1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "21",
+			"dateTime": "2023-11-28 01:55:08",
+			"dateTimeSensor": "2023-11-28 01:55:08",
+			"sensor_onskin_status": -1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0.0798"
+		}
+	],
+	"ALL_OFF": [
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:50:35",
+			"dateTimeSensor": "2023-11-28 01:50:35",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "37",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:51:23",
+			"dateTimeSensor": "2023-11-28 01:51:23",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:54:01",
+			"dateTimeSensor": "2023-11-28 01:54:01",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "21",
+			"dateTime": "2023-11-28 01:55:08",
+			"dateTimeSensor": "2023-11-28 01:55:08",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0.0798"
+		}
+	],
+	"ALL_ON": [
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:50:35",
+			"dateTimeSensor": "2023-11-28 01:50:35",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "37",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:51:23",
+			"dateTimeSensor": "2023-11-28 01:51:23",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:54:01",
+			"dateTimeSensor": "2023-11-28 01:54:01",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "21",
+			"dateTime": "2023-11-28 01:55:08",
+			"dateTimeSensor": "2023-11-28 01:55:08",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0.0798"
+		}
+	],
+	"FIRST_THREE_OFF_LAST_ON": [
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:50:35",
+			"dateTimeSensor": "2023-11-28 01:50:35",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "37",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:51:23",
+			"dateTimeSensor": "2023-11-28 01:51:23",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:54:01",
+			"dateTimeSensor": "2023-11-28 01:54:01",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "21",
+			"dateTime": "2023-11-28 01:55:08",
+			"dateTimeSensor": "2023-11-28 01:55:08",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0.0798"
+		}
+	],
+	"FIRST_THREE_ON_LAST_OFF": [
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:50:35",
+			"dateTimeSensor": "2023-11-28 01:50:35",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "37",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:51:23",
+			"dateTimeSensor": "2023-11-28 01:51:23",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:54:01",
+			"dateTimeSensor": "2023-11-28 01:54:01",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "21",
+			"dateTime": "2023-11-28 01:55:08",
+			"dateTimeSensor": "2023-11-28 01:55:08",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0.0798"
+		}
+	],
+	"MIXED_INVALID_AND_OFF": [
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:50:35",
+			"dateTimeSensor": "2023-11-28 01:50:35",
+			"sensor_onskin_status": -1,
+			"dashboardMode": "RR",
+			"battery": "37",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:51:23",
+			"dateTimeSensor": "2023-11-28 01:51:23",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:54:01",
+			"dateTimeSensor": "2023-11-28 01:54:01",
+			"sensor_onskin_status": -1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "21",
+			"dateTime": "2023-11-28 01:55:08",
+			"dateTimeSensor": "2023-11-28 01:55:08",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0.0798"
+		}
+	],
+	"MIXED_INVALID_AND_ON": [
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:50:35",
+			"dateTimeSensor": "2023-11-28 01:50:35",
+			"sensor_onskin_status": -1,
+			"dashboardMode": "RR",
+			"battery": "37",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:51:23",
+			"dateTimeSensor": "2023-11-28 01:51:23",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:54:01",
+			"dateTimeSensor": "2023-11-28 01:54:01",
+			"sensor_onskin_status": -1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "21",
+			"dateTime": "2023-11-28 01:55:08",
+			"dateTimeSensor": "2023-11-28 01:55:08",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0.0798"
+		}
+	],
+	"MIXED_INVALID_AND_ON_AND_OFF": [
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:50:35",
+			"dateTimeSensor": "2023-11-28 01:50:35",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "37",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "25.5",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:51:23",
+			"dateTimeSensor": "2023-11-28 01:51:23",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "nan",
+			"dateTime": "2023-11-28 01:54:01",
+			"dateTimeSensor": "2023-11-28 01:54:01",
+			"sensor_onskin_status": 1,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "nan"
+		},
+		{
+			"skin_temperature": "24.8",
+			"RR": "21",
+			"dateTime": "2023-11-28 01:55:08",
+			"dateTimeSensor": "2023-11-28 01:55:08",
+			"sensor_onskin_status": 0,
+			"dashboardMode": "RR",
+			"battery": "36",
+			"val_sd_signal_w_sqa": "0.0798"
+		}
+	]
+}

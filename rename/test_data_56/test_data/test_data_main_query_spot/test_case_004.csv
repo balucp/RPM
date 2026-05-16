@@ -1,0 +1,14 @@
+userId,dateTime,dateTimeServerReceived,dashboardMode,RR,HR,SpO2,RR_TD,signal_quality_status,sensor_onskin_status,accepted_frame_spo2,accepted_frame_spo2_ratio,val_sd_signal_w_sqa,skin_temperature,body_temperature,battery,sample_number,expected_dateTime,expected_signal_quality_status,expected_sensor_onskin_status,expected_rr,expected_hr,expected_spo2,expected_rrtd,Remark
+-1,2023-05-08 13:01:26,2023-05-08 13:01:26,RR,12,,,2.5,Poor,-1,-1,0,0,33.57,35.57,11,1,2023-05-08 13:01:26,-1,-1,-1,-1,-1,-1,chest sensor_onskin_status == -1
+-1,2023-05-08 13:01:28,2023-05-08 13:01:28,RR,13,,,,Poor,0,-1,0,0,33.97,35.97,12,2,2023-05-08 13:01:28,-1,Bad,-1,-1,-1,-1,chest sensor_onskin_status == 0
+-1,2023-05-08 13:01:30,2023-05-08 13:01:30,RR,15,,,2.6,Good,1,-1,0,0,33.97,35.97,13,3,2023-05-08 13:01:30,Good,Chest,15,-1,-1,2.6,chest sensor_onskin_status == 1
+-1,2023-05-08 13:01:31,2023-05-08 13:01:31,RR,-1,,,2.7,Poor,-1,-1,0,0,33.97,35.97,14,4,2023-05-08 13:01:31,-1,-1,-1,-1,-1,-1,chest sensor_onskin_status == 0
+-1,2023-05-08 13:01:33,2023-05-08 13:01:33,HR,,67,91,,,-1,100,1,1,1,1,15,5,2023-05-08 13:01:33,-1,-1,-1,-1,-1,-1,finger sensor_onskin_status == -1
+-1,2023-05-08 13:01:34,2023-05-08 13:01:34,HR,,68,92,,,0,100,1,1,1,1,16,6,2023-05-08 13:01:34,-1,Bad,-1,-1,-1,-1,finger sensor_onskin_status == 0
+-1,2023-05-08 13:01:35,2023-05-08 13:01:35,HR,,69,93,,,1,100,1,1,1,1,17,7,2023-05-08 13:01:35,-1,Finger,-1,69,93,-1,finger sensor_onskin_status == 1
+-1,2023-05-08 13:01:36,2023-05-08 13:01:36,HR,,,94,,,-1,100,1,1,1,1,18,8,2023-05-08 13:01:36,-1,-1,-1,-1,-1,-1,finger sensor_onskin_status == -1. HR is missing
+-1,2023-05-08 13:01:37,2023-05-08 13:01:37,HR,,70,,,,-1,100,1,1,1,1,19,9,2023-05-08 13:01:37,-1,-1,-1,-1,-1,-1,"finger sensor_onskin_status == -1, SpO2 is missing"
+-1,2023-05-08 13:01:38,2023-05-08 13:01:38,HR,,,,,,-1,100,1,1,1,1,20,10,2023-05-08 13:01:38,-1,-1,-1,-1,-1,-1,"finger sensor_onskin_status == -1, HR and SpO2 are missing"
+-1,2023-05-08 13:01:39,2023-05-08 13:01:39,HR,,,,,,1,100,1,1,1,1,21,11,2023-05-08 13:01:39,-1,Bad,-1,-1,-1,-1,"finger sensor on skin = 1, but HR and SpO2 are missing"
+-1,2023-05-08 13:01:40,2023-05-08 13:01:40,HR,,71,,,,1,100,1,1,1,1,22,12,2023-05-08 13:01:40,-1,Bad,-1,-1,-1,-1,"finger sensor on skin = 1, but SpO2 missing."
+-1,2023-05-08 13:01:41,2023-05-08 13:01:41,HR,,,95,,,1,100,1,1,1,1,23,13,2023-05-08 13:01:41,-1,Bad,-1,-1,-1,-1,"finger sensor on skin = 1, but HR missing."

@@ -1,0 +1,54 @@
+{
+	"body-json": {
+		"battery": "95",
+		"data": [
+			"6450eef900ae00007fa7db6950dbA"
+		],
+		"dataColName": "{DDDDDDDDRRRRSSSSXXXYYYZZZTTTM}",
+		"datetime": "2023-05-02 11:10:42",
+		"mode": "RESPIRATORY RATE",
+		"packetNumber": 1,
+		"recordCollectedBySensor": 1000,
+		"recordReceivedByGateway": 1000,
+		"sensorID": "dummy",
+		"sensorMode": "RR",
+		"totalPacket": 1,
+		"userID": "0"
+	},
+	"params": {
+		"path": {},
+		"querystring": {},
+		"header": {
+			"accept-encoding": "gzip",
+			"content-type": "application/json",
+			"Host": "sg-staging-dp.respiree.com",
+			"referer": "Bearer eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3NzUzOTQ0OS1mNjIxLTRhZWItYjY2OS0xNmQwY2MzMzk5YzMiLCJpYXQiOjE2ODMwMjAyMjgsImV4cCI6MTY4MzEwNjYyOH0.xxq-Rpk5CZVH9qz0CEAb2ggOl4EcDp7vaN13VfNgIzJFGAy3hQQsyM84fhMLvDB6Y4N4RnnbVtqBDMmZSbDGnw",
+			"User-Agent": "okhttp/5.0.0-alpha.10",
+			"X-Amzn-Trace-Id": "Root=1-6450efb5-0d236b91608e6342169f2406",
+			"X-Forwarded-For": "116.66.221.163",
+			"X-Forwarded-Port": "443",
+			"X-Forwarded-Proto": "https"
+		}
+	},
+	"stage-variables": {},
+	"context": {
+		"account-id": "",
+		"api-id": "1cda8e8cfh",
+		"api-key": "",
+		"authorizer-principal-id": "",
+		"caller": "",
+		"cognito-authentication-provider": "",
+		"cognito-authentication-type": "",
+		"cognito-identity-id": "",
+		"cognito-identity-pool-id": "",
+		"http-method": "POST",
+		"stage": "Prod",
+		"source-ip": "116.66.221.163",
+		"user": "",
+		"user-agent": "okhttp/5.0.0-alpha.10",
+		"user-arn": "",
+		"request-id": "df2b0b3d-d76d-41b0-9531-3c82c1c4103d",
+		"resource-id": "pwzwuc",
+		"resource-path": "/upload"
+	}
+}

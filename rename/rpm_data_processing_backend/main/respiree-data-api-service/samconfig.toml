@@ -1,0 +1,14 @@
+version = 0.1
+[default]
+[default.deploy]
+[default.deploy.parameters]
+stack_name = "respiree-data-api-sg-dev"
+s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket-16mf70uukyjyc"
+s3_prefix = "respiree-data-api-sg-dev"
+region = "ap-southeast-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+disable_rollback = true
+image_repositories = []
+resolve_s3 = true
+parameter_overrides = "NameAppId=\"mj7rfl8r0p\" NameRole=\"arn:aws:iam::838226556309:role/respiree-dashboard-app\" PythonVersion=\"python3.11\" NameLayerRequest=\"arn:aws:lambda:ap-southeast-1:838226556309:layer:py311_requests:1\" NameLayerPandas=\"arn:aws:lambda:ap-southeast-1:838226556309:layer:py311_pandas:4\" NameEnvVarPythonPath=\"/mnt/access/py311lib_rpm_dp_006\" NameFileSystemConfigsArn=\"arn:aws:elasticfilesystem:ap-southeast-1:838226556309:access-point/fsap-04a8b728a9bac3eb2\" NameFileSystemConfigsLocalMountPath=\"/mnt/access\" NameVpcConfigSecurityGroupIds=\"sg-08f4478b889e1a909\" NameVpcConfigSubnetIds1=\"subnet-08890b41\" NameVpcConfigSubnetIds2=\"subnet-0b282796c7c57cb61\" NameVpcConfigSubnetIds3=\"subnet-acbbe7ea\" NameVpcConfigSubnetIds4=\"subnet-f59c0192\" NameVpcConfigSubnetIds5=\"subnet-04ff1466e59648d20\" HostName=\"devenv1.respiree.com\" AuthTokenSecretARN=\"arn:aws:secretsmanager:ap-southeast-1:838226556309:secret:dev/server-to-server-secret-S8A1Te\""
